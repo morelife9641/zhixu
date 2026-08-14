@@ -1,0 +1,30 @@
+@import "../../styles/ui.wxss";
+
+page { height: 100%; background: var(--flow-color-bg-page); color: var(--flow-color-text); }
+.category-page { height: 100vh; padding: 24rpx 24rpx 32rpx; display: flex; flex-direction: column; box-sizing: border-box; font-family: "PingFang SC", sans-serif; }
+.category-header { margin-bottom: 18rpx; display: flex; align-items: center; justify-content: space-between; }
+.category-title { font-size: 36rpx; font-weight: 700; }
+.category-subtitle { margin-top: 7rpx; color: var(--flow-color-text-secondary); font-size: 21rpx; }
+.add-action { min-height: 58rpx; padding: 0 16rpx; display: flex; align-items: center; gap: 6rpx; border-radius: 10rpx; background: var(--flow-color-primary); color: #fff; font-size: 21rpx; font-weight: 600; }
+.category-scroll { height: 0; min-height: 0; flex: 1; }
+.category-list { overflow: hidden; border: 1rpx solid var(--flow-color-border); border-radius: 14rpx; background: var(--flow-color-surface); }
+.category-row { min-height: 104rpx; padding: 16rpx 18rpx; display: flex; align-items: center; box-sizing: border-box; border-bottom: 1rpx solid #eef0f3; }
+.category-row:last-child { border-bottom: none; }
+.category-depth { width: 12rpx; height: 40rpx; flex: none; border-left: 2rpx solid #dbe3f1; }
+.category-main { flex: 1; min-width: 0; }
+.category-name { font-size: 24rpx; font-weight: 600; }
+.category-path { margin-top: 6rpx; overflow: hidden; color: var(--flow-color-text-secondary); font-size: 19rpx; text-overflow: ellipsis; white-space: nowrap; }
+.category-empty { min-height: 50vh; display: flex; align-items: center; justify-content: center; color: var(--flow-color-text-muted); font-size: 22rpx; }
+.dialog-mask { position: fixed; z-index: 10; inset: 0; display: flex; align-items: flex-end; background: rgba(15, 23, 42, .48); }
+.category-dialog { width: 100%; padding: 16rpx 32rpx calc(30rpx + env(safe-area-inset-bottom)); box-sizing: border-box; border-radius: 24rpx 24rpx 0 0; background: #fff; }
+.dialog-handle { width: 58rpx; height: 7rpx; margin: 0 auto 22rpx; border-radius: 20rpx; background: var(--flow-color-border-strong); }
+.dialog-title { font-size: 32rpx; font-weight: 700; }
+.field-label { margin-top: 22rpx; margin-bottom: 10rpx; color: #4b5563; font-size: 21rpx; font-weight: 550; }
+.field, .picker-field { width: 100%; height: 82rpx; padding: 0 18rpx; box-sizing: border-box; border: 1rpx solid var(--flow-color-border-strong); border-radius: 10rpx; background: #fff; font-size: 25rpx; }
+.picker-field { display: flex; align-items: center; justify-content: space-between; }
+.detail-path { margin-top: 22rpx; padding: 16rpx; border-radius: 10rpx; background: var(--flow-color-surface-secondary); }
+.detail-path text { color: var(--flow-color-text-secondary); font-size: 19rpx; }
+.detail-path view { margin-top: 6rpx; font-size: 23rpx; }
+.dialog-actions { margin-top: 26rpx; display: flex; gap: 12rpx; }
+.button-host { min-width: 0; flex: 1; }
+.button-host.full { width: 100%; margin-top: 26rpx; }

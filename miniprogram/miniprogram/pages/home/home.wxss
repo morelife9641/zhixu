@@ -1,0 +1,20 @@
+.console-page { min-height: 100vh; padding: 30rpx 28rpx calc(140rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: #f5f6f8; }
+.console-head { padding: 18rpx 4rpx 28rpx; display: flex; align-items: flex-start; justify-content: space-between; }
+.console-eyebrow { color: #1764f4; font-size: 21rpx; font-weight: 650; }
+.console-title { margin-top: 12rpx; color: #111827; font-size: 42rpx; line-height: 1.2; font-weight: 720; }
+.console-copy { margin-top: 10rpx; color: #6b7280; font-size: 22rpx; }
+.console-avatar { width: 66rpx; height: 66rpx; display: flex; align-items: center; justify-content: center; border-radius: 20rpx; background: #eaf1ff; color: #1764f4; font-size: 26rpx; font-weight: 700; }
+.module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
+.module-card { min-height: 282rpx; padding: 24rpx; box-sizing: border-box; border-radius: 22rpx; background: #fff; box-shadow: var(--flow-shadow-card); }
+.module-card-top { display: flex; align-items: center; justify-content: space-between; }
+.module-icon { width: 66rpx; height: 66rpx; display: flex; align-items: center; justify-content: center; border-radius: 18rpx; background: #eaf1ff; color: #1764f4; }
+.module-title { margin-top: 22rpx; color: #111827; font-size: 28rpx; font-weight: 680; }
+.module-description { margin-top: 6rpx; color: #6b7280; font-size: 19rpx; }
+.module-metrics { margin-top: 24rpx; display: flex; gap: 26rpx; }
+.module-metrics view { display: flex; flex-direction: column; }
+.module-metrics strong { color: #111827; font-size: 31rpx; }
+.module-metrics text { margin-top: 3rpx; color: #9ca3af; font-size: 18rpx; }
+.console-empty { min-height: 360rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 22rpx; background: #fff; color: #9ca3af; }
+.console-empty view { margin-top: 18rpx; color: #374151; font-size: 26rpx; font-weight: 650; }.console-empty text { margin-top: 8rpx; font-size: 20rpx; }
+.console-section { margin-top: 28rpx; }.section-title { margin-bottom: 14rpx; color: #111827; font-size: 27rpx; font-weight: 680; }
+.task-list { overflow: hidden; border-radius: 20rpx; background: #fff; }.task-row { min-height: 104rpx; padding: 18rpx 22rpx; display: flex; align-items: center; gap: 18rpx; box-sizing: border-box; border-bottom: 1rpx solid #eef0f3; }.task-row:last-child { border: 0; }.task-time { color: #1764f4; font-size: 20rpx; }.task-row strong, .task-row text { display: block; }.task-row strong { color: #111827; font-size: 23rpx; }.task-row text { margin-top: 5rpx; color: #6b7280; font-size: 19rpx; }

@@ -1,0 +1,6 @@
+<view class="dynamic-tabbar" style="grid-template-columns: repeat({{tabs.length}}, minmax(0, 1fr));" aria-role="tablist">
+  <view wx:for="{{tabs}}" wx:key="id" class="dynamic-tab {{activeId === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="switchTab" aria-role="tab" aria-selected="{{activeId === item.id}}">
+    <t-icon name="{{item.icon}}" size="40rpx" />
+    <text class="dynamic-tab-label">{{item.text}}</text>
+  </view>
+</view>

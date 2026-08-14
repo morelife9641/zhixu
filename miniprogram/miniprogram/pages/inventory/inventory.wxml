@@ -1,0 +1,230 @@
+<view class="page-shell">
+  <block>
+    <view class="inventory-module-switch"><view class="{{inventoryView === 'overview' ? 'active' : ''}}" data-view="overview" bindtap="switchInventoryView">库存</view><view class="{{inventoryView === 'records' ? 'active' : ''}}" data-view="records" bindtap="switchInventoryView">流水</view></view>
+    <view wx:if="{{inventoryView === 'overview'}}" class="dashboard-page">
+      <view class="inventory-heading"><view><view class="page-title">库存</view><view class="page-copy">概览、商品明细与快捷操作</view></view><view class="inventory-count">{{products.length}} 种商品</view></view>
+      <view class="summary-grid">
+        <view class="summary-card"><view class="summary-label">商品种类</view><view class="summary-value">{{products.length}}</view></view>
+        <view class="summary-card warning"><view class="summary-label">低库存预警</view><view class="summary-value">{{lowStockCount}}</view></view>
+      </view>
+
+      <view wx:if="{{permissions.canOperateInventory}}" class="operation-section">
+        <view class="section-title">快捷操作</view>
+        <view class="action-row">
+          <view class="quick-action in {{inventoryMethodVisible ? 'active' : ''}}" aria-role="button" aria-label="选择入库方式" aria-expanded="{{inventoryMethodVisible}}" bindtap="toggleInventoryMethods"><view class="action-symbol"><t-icon name="add" size="38rpx" /></view><view class="action-name-row"><view class="action-name">入库</view><t-icon name="chevron-down" size="26rpx" color="{{inventoryMethodVisible ? '#2563EB' : '#9CA3AF'}}" /></view><view class="action-detail">选择入库方式</view></view>
+          <view class="quick-action out" data-mode="out" aria-role="button" aria-label="登记出库" bindtap="openForm"><view class="action-symbol"><t-icon name="remove" size="38rpx" /></view><view class="action-name">出库</view><view class="action-detail">领用发货</view></view>
+          <view class="quick-action sale" data-mode="sale" aria-role="button" aria-label="记录销售" bindtap="openForm"><view class="action-symbol"><t-icon name="money" size="38rpx" /></view><view class="action-name">销售</view><view class="action-detail">记录订单</view></view>
+        </view>
+        <view wx:if="{{inventoryMethodVisible}}" class="inventory-methods">
+          <view class="inventory-method" data-method="manual" aria-role="button" aria-label="手动添加入库" bindtap="selectInventoryMethod"><view class="inventory-method-icon"><t-icon name="edit" size="32rpx" /></view><view class="inventory-method-copy"><view class="inventory-method-title">手动添加</view><view class="inventory-method-hint">选择商品并填写本次入库数量</view></view><t-icon name="chevron-right" size="28rpx" color="#9CA3AF" /></view>
+          <view class="inventory-method" data-method="ocr" aria-role="button" aria-label="识别进货单入库" bindtap="selectInventoryMethod"><view class="inventory-method-icon"><t-icon name="scan" size="32rpx" /></view><view class="inventory-method-copy"><view class="inventory-method-title">识别进货单</view><view class="inventory-method-hint">上传图片，识别商品和数量</view></view><t-icon name="chevron-right" size="28rpx" color="#9CA3AF" /></view>
+          <view class="inventory-method" data-method="import" aria-role="button" aria-label="批量添加入库" bindtap="selectInventoryMethod"><view class="inventory-method-icon"><t-icon name="upload" size="32rpx" /></view><view class="inventory-method-copy"><view class="inventory-method-title">批量添加</view><view class="inventory-method-hint">通过 CSV 一次添加多项商品</view></view><t-icon name="chevron-right" size="28rpx" color="#9CA3AF" /></view>
+        </view>
+      </view>
+
+      <view class="inventory-section">
+        <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="product-list inventory-scroll">
+          <view wx:for="{{products}}" wx:key="id" class="product-swipe">
+            <view wx:if="{{permissions.canOperateInventory}}" class="product-actions"><view class="product-action outbound" data-id="{{item.id}}" catchtap="openQuickOut">出库</view><view class="product-action edit" data-id="{{item.id}}" catchtap="openProductEditor">编辑</view><view class="product-action delete" data-id="{{item.id}}" catchtap="confirmDeleteProduct">删除</view></view>
+            <view class="product-row product-swipe-content {{swipeProductId === item.id ? 'revealed' : ''}}" data-id="{{item.id}}" aria-role="button" aria-label="查看商品 {{item.name}}，当前库存 {{item.stock}}{{item.unit}}" bindtouchstart="handleProductTouchStart" bindtouchend="handleProductTouchEnd" bindtap="openProductDetail">
+              <image wx:if="{{item.imageUrls.length}}" class="product-image" src="{{item.imageUrls[0]}}" mode="aspectFill" />
+              <view wx:else class="product-icon">{{item.shortName}}</view>
+              <view class="product-info"><view class="product-name">{{item.name}}</view><view wx:if="{{item.productMeta}}" class="product-sku">{{item.productMeta}}</view></view>
+              <view class="stock-wrap"><view class="stock-number {{item.stock <= item.lowStockThreshold ? 'low' : ''}}">{{item.stock}}</view><view class="stock-unit">{{item.unit}}</view></view>
+              <t-icon name="chevron-right" size="30rpx" color="#9ca3af" />
+            </view>
+          </view>
+          <view wx:if="{{!products.length}}" class="empty-card">暂无商品，先添加或导入商品</view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view wx:if="{{inventoryView === 'records'}}" class="records-page">
+      <view class="page-heading"><view><view class="page-title">业务流水</view><view class="page-copy">追溯库存变化与成员操作</view></view><view class="refresh-action" aria-role="button" aria-label="刷新业务流水" bindtap="loadDashboard"><t-icon name="refresh" size="30rpx" />刷新</view></view>
+      <view class="record-overview"><view><text>入库</text><strong>{{movementStats.inCount}}</strong></view><view><text>出库</text><strong>{{movementStats.outCount}}</strong></view><view><text>操作</text><strong>{{auditLogs.length}}</strong></view></view>
+      <view class="record-switch"><view class="{{recordView === 'movements' ? 'active' : ''}}" data-view="movements" bindtap="switchRecordView">库存流水</view><view class="{{recordView === 'audit' ? 'active' : ''}}" data-view="audit" bindtap="switchRecordView">操作记录</view></view>
+      <scroll-view wx:if="{{recordView === 'movements'}}" scroll-x class="movement-filter-scroll"><view class="movement-filters"><view wx:for="{{movementFilters}}" wx:key="id" class="movement-filter {{movementFilter === item.id ? 'active' : ''}}" data-filter="{{item.id}}" bindtap="filterMovements">{{item.label}}</view></view></scroll-view>
+      <view wx:if="{{recordView === 'movements'}}" class="trace-list"><view wx:for="{{filteredMovements}}" wx:key="id" class="trace-card"><view class="trace-icon {{item.direction}}">{{item.businessType === 'sale' ? '售' : item.documentType === 'adjustment' || item.businessType === 'reversal' ? '调' : item.direction === 'in' ? '入' : '出'}}</view><view class="trace-main"><view class="trace-title">{{item.itemName}}{{item.variantLabel}}</view><view class="trace-meta">{{item.actorLabel}} · {{item.createdAtLabel}}</view><view class="trace-detail">{{item.referenceNo || '无单号'}}{{item.note ? ' · ' + item.note : ''}}</view></view><view class="trace-quantity {{item.direction}}">{{item.direction === 'in' ? '+' : '-'}}{{item.quantity}}<text>{{item.unit}}</text></view></view><view wx:if="{{!filteredMovements.length}}" class="empty-card">当前类型暂无流水</view></view>
+      <view wx:else class="trace-list"><view wx:for="{{auditLogs}}" wx:key="id" class="audit-card"><view class="audit-source {{item.source}}">{{item.sourceLabel}}</view><view class="audit-main"><view class="audit-title">{{item.actionLabel}}</view><view wx:if="{{item.detail}}" class="audit-detail">{{item.detail}}</view><view class="audit-meta">{{item.actorLabel}} · {{item.timestampLabel}}</view></view></view><view wx:if="{{!auditLogs.length}}" class="empty-card">暂无操作记录</view></view>
+    </view>
+
+  </block>
+
+  <view wx:if="{{productDetailVisible}}" class="dialog-mask" bindtap="closeProductDetail">
+    <view class="dialog product-detail" catchtap="noop">
+      <view class="dialog-handle"></view>
+      <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="detail-scroll">
+        <scroll-view wx:if="{{selectedProduct.imageUrls.length}}" scroll-x class="detail-images"><view class="detail-images-inner"><image wx:for="{{selectedProduct.imageUrls}}" wx:key="*this" class="detail-image" src="{{item}}" mode="aspectFill" /></view></scroll-view>
+        <view class="detail-header"><view class="detail-title">{{selectedProduct.name}}</view><view wx:if="{{selectedProduct.detailMeta}}" class="detail-sku">{{selectedProduct.detailMeta}}</view></view>
+        <view class="detail-metrics"><view class="detail-metric"><view class="detail-metric-label">现有库存</view><view class="detail-metric-value">{{selectedProduct.stock}}<text>{{selectedProduct.unit}}</text></view></view><view class="detail-metric"><view class="detail-metric-label">预警库存</view><view class="detail-metric-value">{{selectedProduct.lowStockThreshold}}<text>{{selectedProduct.unit}}</text></view></view></view>
+        <view wx:if="{{selectedProduct.categoryPath || selectedProduct.description}}" class="detail-info-card"><view wx:if="{{selectedProduct.categoryPath}}" class="detail-info-row"><text>商品分类</text><view>{{selectedProduct.categoryPath}}</view></view><view wx:if="{{selectedProduct.description}}" class="detail-info-row"><text>商品说明</text><view>{{selectedProduct.description}}</view></view></view>
+      </scroll-view>
+      <view wx:if="{{permissions.canOperateInventory}}" class="detail-actions detail-footer"><t-button class="dialog-button-host" style="display:block;flex:1;" theme="primary" size="large" block="{{true}}" data-id="{{selectedProduct.id}}" bind:tap="openProductEditor" t-class="app-primary-button">编辑商品</t-button><t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" data-id="{{selectedProduct.id}}" bind:tap="confirmDeleteProduct" t-class="app-normal-button">删除商品</t-button></view>
+    </view>
+  </view>
+  <view wx:if="{{ocrVisible}}" class="dialog-mask" bindtap="closeOcr">
+    <view class="dialog ocr-dialog {{ocrImageUrl || ocrDraft || ocrResult ? 'expanded' : 'compact'}}" catchtap="noop">
+      <view class="dialog-handle"></view>
+      <view class="dialog-title">导入进货单</view>
+      <view wx:if="{{!ocrPendingImagePath && !ocrImageUrl && !ocrDraft && !ocrResult}}" class="ocr-empty-upload" bindtap="chooseOcrImage"><view class="ocr-upload-mark">＋</view><view class="ocr-upload-title">添加进货单图片</view><view class="ocr-upload-copy">点击选择清晰的 JPG、PNG 或 BMP 图片</view></view>
+      <view wx:elif="{{ocrPendingImagePath && !ocrDraft && !ocrResult}}" class="ocr-empty-upload has-preview">
+        <image class="ocr-pending-preview" src="{{ocrPendingImagePath}}" mode="aspectFit" bindtap="previewPendingOcrImage" />
+      </view>
+      <block wx:if="{{ocrImageUrl}}">
+        <view class="ocr-image-card">
+          <image class="ocr-preview" src="{{ocrImageUrl}}" mode="aspectFit" bindtap="previewOcrImage" />
+          <view class="ocr-image-toolbar"><view class="ocr-file-name">{{ocrFileName || '进货单图片'}}</view><view class="ocr-image-actions"><text bindtap="chooseOcrImage">重新选择</text><text class="danger" bindtap="removeOcrImage">删除</text></view></view>
+        </view>
+      </block>
+      <block wx:if="{{ocrDraft}}">
+        <view class="ocr-summary {{ocrSummaryExpanded ? 'expanded' : 'collapsed'}}">
+          <view class="ocr-summary-heading" aria-role="button" aria-expanded="{{ocrSummaryExpanded}}" bindtap="toggleOcrSummary"><view class="ocr-summary-main"><view class="ocr-summary-title">单据信息</view><view class="ocr-summary-brief">{{ocrDraft.receiptNo || '未填写单号'}} · 合计 ¥{{ocrDraft.totalAmountYuan}}</view></view><view class="ocr-summary-right"><view class="ocr-summary-status">待入库</view><t-icon name="chevron-down" size="28rpx" color="#64748B" /></view></view>
+          <view wx:if="{{ocrSummaryExpanded}}" class="ocr-summary-details"><view class="ocr-field-grid"><view class="ocr-field"><view class="ocr-field-label">供应商</view><input class="ocr-summary-input" placeholder="供应商（可选）" value="{{ocrDraft.supplierName}}" data-field="supplierName" bindinput="updateOcrDraft" /></view><view class="ocr-field"><view class="ocr-field-label">进货单号</view><input class="ocr-summary-input" placeholder="进货单号（可选）" value="{{ocrDraft.receiptNo}}" data-field="receiptNo" bindinput="updateOcrDraft" /></view></view><view class="ocr-field-grid ocr-field-grid-three"><view class="ocr-field"><view class="ocr-field-label">日期</view><picker mode="date" value="{{ocrDraft.receiptDate}}" bindchange="chooseOcrDate"><view class="ocr-summary-picker">{{ocrDraft.receiptDate || '选择日期'}}</view></picker></view><view class="ocr-field"><view class="ocr-field-label">总额</view><input class="ocr-summary-input" type="digit" placeholder="0.00" value="{{ocrDraft.totalAmountYuan}}" data-field="totalAmountYuan" bindinput="updateOcrDraft" /></view><view class="ocr-field"><view class="ocr-field-label">运费</view><input class="ocr-summary-input" type="digit" placeholder="0.00" value="{{ocrDraft.shippingFeeYuan}}" data-field="shippingFeeYuan" bindinput="updateOcrDraft" /></view></view></view>
+        </view>
+        <view class="ocr-table-shell">
+          <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="ocr-table" bindscroll="handleOcrScroll">
+            <view class="ocr-table-content">
+              <view wx:for="{{ocrDraft.lines}}" wx:key="sourceKey" class="ocr-sale-line">
+                <view class="ocr-line-top"><view class="ocr-line-title">第 {{index + 1}} 项</view><view class="ocr-remove" data-index="{{index}}" bindtap="removeOcrLine">删除</view></view>
+                <view class="ocr-line-fields two">
+                  <view class="ocr-line-field"><view class="ocr-field-label required">商品名称</view><input class="ocr-line-input" placeholder="例如 男长袖衬衫" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="updateOcrLine" /><view wx:if="{{item.fieldErrors.name}}" class="ocr-field-error">{{item.fieldErrors.name}}</view></view>
+                  <view class="ocr-line-field"><view class="ocr-field-label">货号（可选）</view><input class="ocr-line-input" placeholder="例如 DP201" value="{{item.sku}}" data-index="{{index}}" data-field="sku" bindinput="updateOcrLine" /></view>
+                </view>
+                <view class="ocr-line-fields two">
+                  <view class="ocr-line-field"><view class="ocr-field-label">规格 / 尺码（可选）</view><input class="ocr-line-input" placeholder="例如 41 或 XL" value="{{item.variant}}" data-index="{{index}}" data-field="variant" bindinput="updateOcrLine" /></view>
+                  <view class="ocr-line-field"><view class="ocr-field-label">单位</view><picker range="{{unitOptions}}" value="0" data-index="{{index}}" bindchange="chooseOcrUnit"><view class="ocr-unit-picker">{{item.unit}}<text>⌄</text></view></picker></view>
+                </view>
+                <view class="ocr-line-fields values">
+                  <view class="ocr-line-field"><view class="ocr-field-label">单价（元，可选）</view><input class="ocr-line-input" type="digit" placeholder="0.00" value="{{item.unitPriceYuan}}" data-index="{{index}}" data-field="unitPriceYuan" bindinput="updateOcrLine" /><view wx:if="{{item.fieldErrors.unitPriceYuan}}" class="ocr-field-error">{{item.fieldErrors.unitPriceYuan}}</view></view>
+                  <view class="ocr-line-field"><view class="ocr-field-label required">数量</view><view class="ocr-input-with-unit"><input class="ocr-line-input" type="number" placeholder="0" value="{{item.quantity}}" data-index="{{index}}" data-field="quantity" bindinput="updateOcrLine" /><text>{{item.unit}}</text></view><view wx:if="{{item.fieldErrors.quantity}}" class="ocr-field-error">{{item.fieldErrors.quantity}}</view></view>
+                  <view class="ocr-line-field"><view class="ocr-field-label">金额（元，可选）</view><input class="ocr-line-input" type="digit" placeholder="0.00" value="{{item.amountYuan}}" data-index="{{index}}" data-field="amountYuan" bindinput="updateOcrLine" /><view wx:if="{{item.fieldErrors.amountYuan}}" class="ocr-field-error">{{item.fieldErrors.amountYuan}}</view></view>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+          <view wx:if="{{ocrScrollVisible}}" class="ocr-scroll-track"><view class="ocr-scroll-thumb" style="{{ocrScrollThumbStyle}}"></view></view>
+        </view>
+        <view class="ocr-confirm-footer"><t-button class="dialog-button-host" style="display:block;flex:1;" theme="primary" size="large" block="{{true}}" bind:tap="confirmOcrPurchase" t-class="app-primary-button">确认入库 {{ocrDraft.lines.length}} 行商品</t-button><t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeOcr" t-class="app-normal-button">关闭</t-button></view>
+      </block>
+      <view wx:elif="{{ocrResult}}" class="import-success">进货单 {{ocrResult.receiptNo}} 已导入：{{ocrResult.lineCount}} 行商品已入库<view class="import-warnings">进货总额 ¥{{ocrResult.totalAmountCents / 100}}</view><t-button class="dialog-button-host full" style="display:block;width:100%;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="openOcr" t-class="app-normal-button">继续识别进货单</t-button></view>
+      <view wx:if="{{ocrErrors.length}}" class="import-error"><view wx:for="{{ocrErrors}}" wx:key="*this">{{item}}</view></view>
+      <view wx:if="{{!ocrDraft}}" class="import-actions">
+        <block wx:if="{{ocrPendingImagePath && !ocrResult}}"><t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="chooseOcrImage" t-class="app-normal-button">重新选择</t-button><t-button class="dialog-button-host" style="display:block;flex:1;" theme="primary" size="large" block="{{true}}" bind:tap="confirmOcrImage" t-class="app-primary-button">确认识别</t-button></block>
+        <t-button wx:else class="dialog-button-host full" style="display:block;width:100%;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeOcr" t-class="app-normal-button">关闭</t-button>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{importVisible}}" class="dialog-mask" bindtap="closeImport">
+    <view class="dialog import-dialog" catchtap="noop">
+      <view class="dialog-handle"></view>
+      <view class="dialog-title">批量导入商品</view>
+      <block wx:if="{{!importRows.length && !importResult}}">
+        <view class="import-copy">先选择 CSV，系统会在这里给出新建、恢复和跳过的差异结果。确认前可编辑或删掉任意一行。</view>
+        <view class="import-columns">表头：商品名称、商品编码、单位、初始库存、预警库存、商品分类</view>
+        <t-button class="dialog-button-host full" style="display:block;width:100%;" theme="primary" size="large" block="{{true}}" bind:tap="chooseCsvImport" t-class="app-primary-button">选择 CSV</t-button>
+      </block>
+      <block wx:elif="{{importRows.length}}">
+        <view class="import-copy">{{importFileName}} · {{importRows.length}} 行。修改后请重新核对差异。</view>
+        <scroll-view scroll-y class="import-table">
+          <view wx:for="{{importRows}}" wx:key="id" class="import-row">
+            <view class="import-status {{item.status}}">{{item.status === 'create' ? '新建' : item.status === 'restore' ? '恢复' : item.status === 'skip' ? '跳过' : item.status === 'invalid' ? '需处理' : '待校验'}}</view>
+            <view class="import-status-copy">{{item.statusMessage}}</view>
+            <input class="import-input" placeholder="商品名称" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="updateImportRow" />
+            <input class="import-input" placeholder="SKU" value="{{item.sku}}" data-index="{{index}}" data-field="sku" bindinput="updateImportRow" />
+            <view class="import-inline">
+              <picker class="import-unit-control" range="{{unitOptions}}" value="0" data-index="{{index}}" bindchange="chooseImportUnit">
+                <view class="import-unit-picker">{{item.unit || '件'}}<t-icon name="chevron-down" size="24rpx" color="#9ca3af" /></view>
+              </picker>
+              <input class="import-input short" type="number" placeholder="库存" value="{{item.stock}}" data-index="{{index}}" data-field="stock" bindinput="updateImportRow" />
+              <input class="import-input short" type="number" placeholder="预警" value="{{item.lowStockThreshold}}" data-index="{{index}}" data-field="lowStockThreshold" bindinput="updateImportRow" />
+            </view>
+            <input class="import-input" placeholder="分类路径（可选）" value="{{item.categoryPath}}" data-index="{{index}}" data-field="categoryPath" bindinput="updateImportRow" />
+            <view class="import-delete" data-index="{{index}}" bindtap="removeImportRow">删除此行</view>
+          </view>
+        </scroll-view>
+        <view class="import-actions">
+          <t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="chooseCsvImport" t-class="app-normal-button">重选 CSV</t-button>
+          <t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="previewImportRows" t-class="app-normal-button">重新核对</t-button>
+        </view>
+        <t-button class="dialog-button-host full" style="display:block;width:100%;" theme="primary" size="large" block="{{true}}" bind:tap="confirmCsvImport" t-class="app-primary-button">确认导入 {{importRows.length}} 行</t-button>
+      </block>
+      <view wx:elif="{{importResult}}" class="import-success">
+        已新建 {{importResult.created}} 个，恢复 {{importResult.restored}} 个，跳过 {{importResult.skipped}} 个
+        <view wx:if="{{importResult.createdCategories}}" class="import-warnings">同时创建 {{importResult.createdCategories}} 个自定义分类</view>
+        <t-button class="dialog-button-host full" style="display:block;width:100%;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="openImport" t-class="app-normal-button">继续导入</t-button>
+      </view>
+      <view wx:if="{{importErrors.length}}" class="import-error"><view wx:for="{{importErrors}}" wx:key="*this">{{item}}</view></view>
+      <t-button class="dialog-button-host full" style="display:block;width:100%;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeImport" t-class="app-normal-button">关闭</t-button>
+    </view>
+  </view>
+  <view wx:if="{{formVisible}}" class="dialog-mask" bindtap="closeForm">
+    <view class="dialog product-form" catchtap="noop">
+      <view class="dialog-handle"></view>
+      <view class="dialog-title">{{formMode === 'in' ? '登记入库' : formMode === 'out' ? '登记出库' : formMode === 'sale' ? '记录销售' : formMode === 'edit' ? '编辑商品' : '添加商品'}}</view>
+      <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="product-form-scroll">
+        <view wx:if="{{formMode === 'product' || formMode === 'edit'}}" class="product-fields">
+          <view class="form-item">
+            <view class="field-label required">商品名称</view>
+            <input class="field" placeholder="请输入商品名称" value="{{form.name}}" data-field="name" bindinput="updateForm" />
+            <view wx:if="{{formErrors.name}}" class="form-error">{{formErrors.name}}</view>
+          </view>
+          <view class="form-item">
+            <view class="field-label {{formMode === 'edit' && editingInternalSku ? '' : 'required'}}">商品编码{{formMode === 'edit' && editingInternalSku ? '（可选）' : ''}}</view>
+            <input class="field" placeholder="例如 COF-001" value="{{form.sku}}" data-field="sku" bindinput="updateForm" />
+            <view wx:if="{{formErrors.sku}}" class="form-error">{{formErrors.sku}}</view>
+          </view>
+          <view class="form-grid">
+            <view class="form-item">
+              <view class="field-label">规格 / 尺码（可选）</view>
+              <input class="field" placeholder="例如 41 或 XL" value="{{form.variant}}" data-field="variant" bindinput="updateForm" />
+            </view>
+            <view class="form-item">
+              <view class="field-label">预警库存</view>
+              <input class="field" type="number" placeholder="0" value="{{form.lowStockThreshold}}" data-field="lowStockThreshold" bindinput="updateForm" />
+            </view>
+          </view>
+          <view class="form-item">
+            <view class="field-label required">单位</view>
+            <picker range="{{unitOptions}}" value="{{formUnitIndex}}" bindchange="chooseFormUnit">
+              <view class="picker-field">{{form.unit || '选择单位'}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view>
+            </picker>
+            <view wx:if="{{formErrors.unit}}" class="form-error">{{formErrors.unit}}</view>
+          </view>
+          <view class="form-item">
+            <view class="field-label">商品分类（可选）</view>
+            <picker mode="multiSelector" range="{{categoryColumns}}" range-key="name" value="{{categoryIndexes}}" bindcolumnchange="chooseCategoryColumn">
+              <view class="picker-field">{{selectedCategoryPath || '选择分类'}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view>
+            </picker>
+          </view>
+          <view class="form-item">
+            <view class="field-label">商品说明（可选）</view>
+            <textarea class="field product-description" placeholder="补充商品信息" value="{{form.description}}" data-field="description" bindinput="updateForm" />
+          </view>
+          <view class="form-item">
+            <view class="field-label">商品图片（最多 5 张）</view>
+            <scroll-view scroll-x class="image-editor"><view class="image-editor-inner"><view wx:for="{{form.imageUrls}}" wx:key="*this" class="image-thumb"><image src="{{item}}" mode="aspectFill" /><view class="image-remove" data-index="{{index}}" catchtap="removeProductImage">×</view></view><view class="image-add" bindtap="chooseProductImages">＋<text>添加图片</text></view></view></scroll-view>
+          </view>
+        </view>
+
+        <view wx:else class="movement-fields">
+          <view class="form-item"><view class="field-label required">商品</view><picker range="{{productGroups}}" range-key="pickerName" value="{{productGroupIndex}}" bindchange="chooseProductGroup"><view class="picker-field">{{selectedProductGroupLabel || '选择商品'}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view></picker><view wx:if="{{formErrors.product}}" class="form-error">{{formErrors.product}}</view></view>
+          <view class="form-item"><view class="field-label required">规格 / 尺码</view><picker range="{{variantProducts}}" range-key="variantPickerName" value="0" bindchange="chooseProductVariant"><view class="picker-field">{{selectedVariantLabel || '选择规格 / 尺码'}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view></picker><view wx:if="{{formErrors.variant}}" class="form-error">{{formErrors.variant}}</view></view>
+          <view wx:if="{{formMode === 'out'}}" class="form-item"><view class="field-label required">出库类型</view><picker range="{{outboundTypes}}" value="0" bindchange="chooseOutboundType"><view class="picker-field">{{form.outboundType || '选择出库类型'}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view></picker><view wx:if="{{formErrors.outboundType}}" class="form-error">{{formErrors.outboundType}}</view></view>
+          <view class="form-item"><view class="field-label required">数量</view><input class="field" type="number" placeholder="请输入数量" value="{{form.quantity}}" data-field="quantity" bindinput="updateForm" /><view wx:if="{{formErrors.quantity}}" class="form-error">{{formErrors.quantity}}</view></view>
+          <view wx:if="{{formMode === 'sale'}}" class="form-item"><view class="field-label required">销售金额（元）</view><input class="field" type="digit" placeholder="0.00" value="{{form.amount}}" data-field="amount" bindinput="updateForm" /><view wx:if="{{formErrors.amount}}" class="form-error">{{formErrors.amount}}</view></view>
+          <view wx:if="{{formMode === 'sale'}}" class="form-item"><view class="field-label">客户名称（可选）</view><input class="field" placeholder="客户名称" value="{{form.customerName}}" data-field="customerName" bindinput="updateForm" /></view>
+          <view class="form-item"><view class="field-label">单号（可选）</view><input class="field" placeholder="请输入单号" value="{{form.referenceNo}}" data-field="referenceNo" bindinput="updateForm" /></view>
+          <view class="form-item"><view class="field-label">备注（可选）</view><input class="field" placeholder="补充备注" value="{{form.note}}" data-field="note" bindinput="updateForm" /></view>
+        </view>
+      </scroll-view>
+      <view class="product-form-footer">
+        <t-button class="dialog-button-host" style="display:block;flex:1;" theme="primary" size="large" block="{{true}}" bind:tap="submitForm" t-class="app-primary-button">{{formMode === 'out' ? '确认出库' : formMode === 'in' ? '确认入库' : formMode === 'sale' ? '确认销售' : '保存商品'}}</t-button>
+        <t-button class="dialog-button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeForm" t-class="app-normal-button">取消</t-button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{isLoading}}" class="page-loading-mask" catchtouchmove="noop">
+  <view class="page-loading-panel"><view class="page-loading-spinner"></view><view class="page-loading-text">处理中，请稍候</view></view>
+</view>

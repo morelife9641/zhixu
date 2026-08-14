@@ -1,0 +1,28 @@
+@import "../../styles/ui.wxss";
+
+page { min-height: 100%; background: var(--flow-color-bg-page); color: var(--flow-color-text); }
+.invite-page { min-height: 100vh; padding: 44rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); box-sizing: border-box; font-family: "PingFang SC", sans-serif; }
+.invite-heading { text-align: center; }
+.invite-badge { width: 76rpx; height: 76rpx; margin: 0 auto 18rpx; display: flex; align-items: center; justify-content: center; border-radius: 18rpx; background: #eaf1ff; color: var(--flow-color-primary); }
+.invite-kicker { color: var(--flow-color-primary); font-size: 20rpx; font-weight: 650; }
+.invite-title { margin-top: 14rpx; font-size: 31rpx; font-weight: 650; }
+.company-name { margin-top: 8rpx; font-size: 44rpx; line-height: 1.3; font-weight: 750; }
+.invite-role { margin-top: 12rpx; color: var(--flow-color-text-secondary); font-size: 22rpx; }
+.auth-card, .confirm-card, .state-card { margin-top: 40rpx; padding: 26rpx; box-sizing: border-box; border: 1rpx solid var(--flow-color-border); border-radius: 16rpx; background: var(--flow-color-surface); }
+.card-title, .state-title { font-size: 27rpx; font-weight: 650; }
+.card-copy, .state-copy { margin-top: 8rpx; color: var(--flow-color-text-secondary); font-size: 21rpx; line-height: 1.55; }
+.field-label { margin-top: 24rpx; margin-bottom: 10rpx; color: #4b5563; font-size: 21rpx; font-weight: 550; }
+.field { width: 100%; height: 82rpx; padding: 0 18rpx; box-sizing: border-box; border: 1rpx solid var(--flow-color-border-strong); border-radius: 10rpx; background: #fff; font-size: 24rpx; }
+.code-row { display: grid; grid-template-columns: minmax(0, 1fr) 170rpx; gap: 12rpx; }
+.code-action { height: 82rpx; display: flex; align-items: center; justify-content: center; border: 1rpx solid var(--flow-color-border-strong); border-radius: 10rpx; color: var(--flow-color-primary); font-size: 21rpx; font-weight: 600; }
+.confirm-card { display: flex; align-items: center; }
+.confirm-icon { width: 68rpx; height: 68rpx; margin-right: 18rpx; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 14rpx; background: var(--flow-color-success-bg); color: var(--flow-color-success); }
+.confirm-main { flex: 1; }
+.page-actions { margin-top: 28rpx; display: flex; gap: 12rpx; }
+.button-host { min-width: 0; flex: 1; }
+.button-host.full { width: 100%; margin-top: 26rpx; }
+.state-card { min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.error-state { color: var(--flow-color-danger); }
+.error-state .state-copy { color: var(--flow-color-text-secondary); }
+.loading-mark { width: 42rpx; height: 42rpx; margin-bottom: 18rpx; box-sizing: border-box; border: 4rpx solid #dbeafe; border-top-color: var(--flow-color-primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

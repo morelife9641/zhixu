@@ -1,0 +1,9 @@
+{
+  "name": "zhixu-workflow-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zhixu customizable workflow WeChat Mini Program",
+  "dependencies": {
+    "tdesign-miniprogram": "1.16.0"
+  }
+}

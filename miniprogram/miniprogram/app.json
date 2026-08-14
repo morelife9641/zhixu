@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/home/home",
+    "pages/inventory/inventory",
+    "pages/crm/crm",
+    "pages/recruiting/recruiting",
+    "pages/settings/settings",
+    "pages/categories/categories",
+    "pages/invite/invite"
+  ],
+  "window": {
+    "backgroundColor": "#F5F6F8",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F5F6F8",
+    "navigationBarTitleText": "织序",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9CA3AF",
+    "selectedColor": "#1764F4",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页" },
+      { "pagePath": "pages/inventory/inventory", "text": "库存" },
+      { "pagePath": "pages/crm/crm", "text": "客户" },
+      { "pagePath": "pages/recruiting/recruiting", "text": "招聘" },
+      { "pagePath": "pages/settings/settings", "text": "设置" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

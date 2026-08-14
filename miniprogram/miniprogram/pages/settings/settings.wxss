@@ -1,0 +1,38 @@
+.settings-page { min-height: 100vh; padding: 28rpx 28rpx calc(150rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: #f5f6f8; }
+.settings-head { padding: 24rpx; display: flex; align-items: center; border-radius: 22rpx; background: #0a3874; color: #fff; }
+.team-avatar { width: 70rpx; height: 70rpx; display: flex; align-items: center; justify-content: center; border-radius: 20rpx; background: rgba(255,255,255,.14); font-size: 28rpx; font-weight: 700; }
+.team-main { margin-left: 18rpx; }
+.team-name { font-size: 30rpx; font-weight: 700; }
+.team-role { margin-top: 7rpx; color: #bfdbfe; font-size: 20rpx; }
+.section-title { margin: 28rpx 2rpx 12rpx; color: #111827; font-size: 27rpx; font-weight: 680; }
+.section-title-row { display: flex; align-items: flex-end; justify-content: space-between; }
+.section-action { margin-bottom: 12rpx; color: #1764f4; font-size: 22rpx; font-weight: 650; }
+.settings-card { overflow: hidden; border-radius: 20rpx; background: #fff; box-shadow: var(--flow-shadow-card); }
+.setting-row, .setting-entry, .account-row { min-height: 104rpx; padding: 16rpx 20rpx; display: flex; align-items: center; gap: 16rpx; box-sizing: border-box; border-bottom: 1rpx solid #eef0f3; }
+.setting-row:last-child { border-bottom: 0; }
+.module-state, .member-avatar, .user-avatar { width: 56rpx; height: 56rpx; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 16rpx; background: #f1f5f9; color: #94a3b8; }
+.module-state.enabled { background: #eaf1ff; color: #1764f4; }
+.member-avatar, .user-avatar { background: #eaf1ff; color: #1764f4; font-size: 22rpx; font-weight: 700; }
+.setting-main { min-width: 0; flex: 1; }
+.setting-title { color: #111827; font-size: 24rpx; font-weight: 650; }
+.setting-copy { margin-top: 6rpx; overflow: hidden; color: #6b7280; font-size: 19rpx; text-overflow: ellipsis; white-space: nowrap; }
+.state-pill, .role-pill { padding: 7rpx 11rpx; border-radius: 9rpx; background: #f1f5f9; color: #64748b; font-size: 18rpx; }
+.role-pill.editable { display: flex; align-items: center; gap: 4rpx; color: #1764f4; }
+.state-pill.enabled { background: #ecfdf3; color: #15803d; }
+.web-hint { padding: 18rpx 20rpx; color: #1764f4; font-size: 20rpx; text-align: center; }
+.logout { height: 82rpx; margin-top: 30rpx; display: flex; align-items: center; justify-content: center; border: 1rpx solid #fecaca; border-radius: 14rpx; background: #fff; color: #dc2626; font-size: 24rpx; font-weight: 600; }
+.dialog-mask { position: fixed; z-index: 1000; inset: 0; display: flex; align-items: flex-end; background: rgba(15, 23, 42, .42); }
+.invite-dialog { width: 100%; padding: 12rpx 28rpx calc(28rpx + env(safe-area-inset-bottom)); box-sizing: border-box; border-radius: 28rpx 28rpx 0 0; background: #fff; }
+.dialog-handle { width: 64rpx; height: 7rpx; margin: 0 auto 24rpx; border-radius: 99rpx; background: #d1d5db; }
+.invite-title { color: #111827; font-size: 31rpx; font-weight: 720; }
+.invite-copy { margin-top: 10rpx; color: #6b7280; font-size: 21rpx; line-height: 1.6; }
+.invite-role, .invite-code { min-height: 86rpx; margin-top: 22rpx; padding: 0 20rpx; display: flex; align-items: center; gap: 12rpx; border-radius: 15rpx; background: #f5f7fa; }
+.invite-role text, .invite-code text { flex: 1; color: #6b7280; font-size: 21rpx; }
+.invite-role strong, .invite-code strong { color: #111827; font-size: 23rpx; }
+.invite-qr { width: 300rpx; height: 300rpx; margin: 24rpx auto 0; display: block; }
+.invite-qr-fallback { height: 220rpx; margin-top: 24rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14rpx; border-radius: 16rpx; background: #f5f7fa; color: #64748b; font-size: 20rpx; }
+.invite-actions { margin-top: 24rpx; display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; }
+.invite-actions button { height: 82rpx; margin: 0; display: flex; align-items: center; justify-content: center; border-radius: 14rpx; font-size: 24rpx; font-weight: 650; line-height: 1; }
+.invite-actions button::after { display: none; }
+.normal-button { border: 1rpx solid #d7dce3; background: #fff; color: #374151; }
+.primary-button { border: 1rpx solid #1764f4; background: #1764f4; color: #fff; }

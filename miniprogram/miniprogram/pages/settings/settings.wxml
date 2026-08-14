@@ -1,0 +1,24 @@
+<view class="settings-page">
+  <view class="settings-head"><view class="team-avatar">{{teamAvatar}}</view><view class="team-main"><view class="team-name">{{team.name}}</view><view class="team-role">{{currentRoleLabel}}</view></view></view>
+  <view class="section-title">业务模块</view>
+  <view class="settings-card">
+    <view wx:for="{{modules}}" wx:key="id" class="setting-row"><view class="module-state {{item.enabled ? 'enabled' : ''}}"><t-icon name="{{item.icon}}" size="30rpx" /></view><view class="setting-main"><view class="setting-title">{{item.name}}</view><view class="setting-copy">{{item.enabled ? '已在小程序启用' : '当前未启用'}}</view></view><view class="state-pill {{item.enabled ? 'enabled' : ''}}">{{item.enabled ? '开启' : '关闭'}}</view></view>
+    <view wx:if="{{permissions.canManageMembers}}" class="web-hint" bindtap="openWebHint">模块开关在 Web 端统一管理</view>
+  </view>
+  <view class="section-title">当前账号</view>
+  <view class="settings-card"><view class="account-row"><view class="user-avatar">{{userAvatar}}</view><view class="setting-main"><view class="setting-title">{{currentUser.name || '未设置姓名'}}</view><view class="setting-copy">{{currentUser.phone || currentUser.email}}</view></view></view></view>
+  <view class="section-title-row"><view class="section-title">成员与权限</view><view wx:if="{{permissions.canManageMembers}}" class="section-action" bindtap="openInviteDialog">邀请成员</view></view>
+  <view class="settings-card">
+    <view wx:for="{{members}}" wx:key="id" class="setting-row">
+      <view class="member-avatar">{{item.avatar}}</view><view class="setting-main"><view class="setting-title">{{item.displayName}}</view><view class="setting-copy">{{item.phone || item.email}}</view></view>
+      <picker wx:if="{{item.canEdit}}" mode="selector" range="{{roleOptions}}" value="{{item.roleIndex}}" data-id="{{item.id}}" bindchange="changeMemberRole"><view class="role-pill editable">{{item.roleLabel}}<t-icon name="chevron-down" size="22rpx" /></view></picker>
+      <view wx:else class="role-pill">{{item.roleLabel}}</view>
+    </view>
+  </view>
+  <view wx:if="{{inventoryEnabled}}" class="section-title">库存设置</view>
+  <view wx:if="{{inventoryEnabled}}" class="settings-card"><view class="setting-entry" bindtap="openCategories"><view class="module-state enabled"><t-icon name="folder" size="30rpx" /></view><view class="setting-main"><view class="setting-title">货品分类</view><view class="setting-copy">新增、编辑与删除分类</view></view><t-icon name="chevron-right" size="28rpx" color="#9ca3af" /></view></view>
+  <view class="logout" bindtap="logout">退出登录</view>
+</view>
+
+<view wx:if="{{inviteDialogVisible}}" class="dialog-mask" bindtap="closeInviteDialog"><view class="invite-dialog" catchtap="noop"><view class="dialog-handle"></view><view class="invite-title">邀请新成员</view><view class="invite-copy">生成小程序码，对方扫码后确认加入《{{team.name}}》。</view><picker mode="selector" range="{{roleOptions}}" value="{{inviteRoleIndex}}" bindchange="chooseInviteRole"><view class="invite-role"><text>加入后的权限</text><strong>{{inviteRoleLabel}}</strong><t-icon name="chevron-right" size="26rpx" /></view></picker><block wx:if="{{inviteResult}}"><image wx:if="{{inviteResult.qrImageDataUrl}}" class="invite-qr" src="{{inviteResult.qrImageDataUrl}}" mode="aspectFit" show-menu-by-longpress /><view wx:else class="invite-qr-fallback"><t-icon name="qrcode" size="70rpx" /><text>{{inviteResult.qrError || '暂未生成小程序码，可复制邀请码'}}</text></view><view class="invite-code" bindtap="copyInviteCode"><text>邀请码</text><strong>{{inviteResult.inviteCode}}</strong><t-icon name="file-copy" size="26rpx" /></view></block><view class="invite-actions"><button class="normal-button" bindtap="closeInviteDialog">关闭</button><button class="primary-button" bindtap="createMemberInvitation">{{inviteResult ? '重新生成' : '生成邀请'}}</button></view></view></view>
+<view wx:if="{{loading}}" class="page-loading-mask"><view class="page-loading-panel"><view class="page-loading-spinner"></view><view class="page-loading-text">正在加载设置</view></view></view>

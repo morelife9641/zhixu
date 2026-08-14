@@ -1,0 +1,43 @@
+<view class="category-page">
+  <view class="category-header">
+    <view><view class="category-title">货品分类</view><view class="category-subtitle">维护本企业独立使用的分类层级</view></view>
+    <view wx:if="{{canManage}}" class="add-action" bindtap="openCreate"><t-icon name="add" size="28rpx" />新增</view>
+  </view>
+
+  <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="category-scroll">
+    <view class="category-list">
+      <view wx:for="{{rows}}" wx:key="id" class="category-row" data-id="{{item.id}}" bindtap="openEdit">
+        <view class="category-depth" style="margin-left: {{item.depth * 22}}rpx;"></view>
+        <view class="category-main"><view class="category-name">{{item.name}}</view><view class="category-path">{{item.path}}</view></view>
+        <t-icon name="chevron-right" size="28rpx" color="#9ca3af" />
+      </view>
+      <view wx:if="{{!rows.length && !isLoading}}" class="category-empty">暂无分类</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{dialogVisible}}" class="dialog-mask" bindtap="closeDialog">
+    <view class="category-dialog" catchtap="noop">
+      <view class="dialog-handle"></view>
+      <view class="dialog-title">{{draft.id ? '分类详情' : '新增分类'}}</view>
+      <view class="field-label">分类名称</view>
+      <input class="field" placeholder="请输入分类名称" value="{{draft.name}}" bindinput="updateName" disabled="{{!canManage}}" />
+      <view wx:if="{{!draft.id}}">
+        <view class="field-label">上级分类</view>
+        <picker range="{{parentOptions}}" range-key="path" value="{{parentIndex}}" bindchange="chooseParent">
+          <view class="picker-field">{{parentOptions[parentIndex].path}}<t-icon name="chevron-down" size="26rpx" color="#9ca3af" /></view>
+        </picker>
+      </view>
+      <view wx:if="{{draft.id}}" class="detail-path"><text>完整路径</text><view>{{draft.path}}</view></view>
+      <view wx:if="{{canManage}}" class="dialog-actions">
+        <t-button class="button-host" style="display:block;flex:1;" theme="primary" size="large" block="{{true}}" bind:tap="saveCategory" t-class="app-primary-button">保存</t-button>
+        <t-button wx:if="{{draft.id}}" class="button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="deleteCategory" t-class="app-normal-button">删除</t-button>
+        <t-button class="button-host" style="display:block;flex:1;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeDialog" t-class="app-normal-button">取消</t-button>
+      </view>
+      <t-button wx:else class="button-host full" style="display:block;width:100%;" theme="default" variant="outline" size="large" block="{{true}}" bind:tap="closeDialog" t-class="app-normal-button">关闭</t-button>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{isLoading}}" class="page-loading-mask" catchtouchmove="noop">
+  <view class="page-loading-panel"><view class="page-loading-spinner"></view><view class="page-loading-text">处理中，请稍候</view></view>
+</view>

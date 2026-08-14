@@ -1,0 +1,13 @@
+<view class="console-page">
+  <view wx:if="{{workspace}}" class="console-head"><view><view class="console-eyebrow">{{workspace.team.name || '企业工作台'}}</view><view class="console-title">今天需要处理什么？</view><view class="console-copy">根据企业启用模块展示当前业务状态</view></view><view class="console-avatar">{{workspace.userAvatar}}</view></view>
+  <view wx:if="{{moduleCards.length}}" class="module-grid">
+    <view wx:for="{{moduleCards}}" wx:key="id" class="module-card" data-path="{{item.path}}" bindtap="openModule">
+      <view class="module-card-top"><view class="module-icon"><t-icon name="{{item.icon}}" size="38rpx" /></view><t-icon name="chevron-right" size="28rpx" color="#9ca3af" /></view>
+      <view class="module-title">{{item.title}}</view><view class="module-description">{{item.description}}</view>
+      <view class="module-metrics"><view><strong>{{item.primary}}</strong><text>{{item.primaryLabel}}</text></view><view><strong>{{item.secondary}}</strong><text>{{item.secondaryLabel}}</text></view></view>
+    </view>
+  </view>
+  <view wx:else class="console-empty"><t-icon name="app" size="48rpx" /><view>还没有启用业务模块</view><text>企业所有者可在 Web 端模块中心开启</text></view>
+  <view wx:if="{{workspace && workspace.todayInterviews.length}}" class="console-section"><view class="section-title">今日面试</view><view class="task-list"><view wx:for="{{workspace.todayInterviews}}" wx:key="id" class="task-row"><view class="task-time">{{item.displayTime}}</view><view><strong>{{item.candidateName}}</strong><text>{{item.positionTitle || '未关联职位'}}</text></view></view></view></view>
+</view>
+<view wx:if="{{loading}}" class="page-loading-mask"><view class="page-loading-panel"><view class="page-loading-spinner"></view><view class="page-loading-text">正在同步工作台</view></view></view>
